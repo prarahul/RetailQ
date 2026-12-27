@@ -1,0 +1,25 @@
+<nav aria-label="Workspace">
+<strong>Retail<em>IQ</em></strong>
+<small>WORKSPACE</small>
+<a href="/?client={{c.pk}}&page=Overview" data-name="Overview">Overview</a>
+{% if user.is_staff %}
+<a href="/?client={{c.pk}}&page=Analytics" data-name="Analytics">Sales analytics</a>
+<a href="/quality/?client={{c.pk}}" data-name="Quality">Quality audit</a>
+{% endif %}
+<a href="/?client={{c.pk}}&page=Support" data-name="Support">Support</a>
+<a href="/?client={{c.pk}}&page=Reports" data-name="Reports">Reports</a>
+<a href="/?client={{c.pk}}&page=Changes" data-name="Changes">Changes</a>
+{% if user.is_staff %}<a href="/operations/?client={{c.pk}}" data-name="Service">Service KPIs</a>{% endif %}
+<a href="/?client={{c.pk}}&page=Activity" data-name="Activity">Activity</a>
+<small class="foot">SYNTHETIC DEMO · 03</small>
+</nav>
+<header><span>{{user.username}} · {% if user.is_staff %}Analyst{% else %}Customer{% endif %}</span>
+<select class="push" id="client" aria-label="Customer" onchange="location.href=location.pathname+'?client='+this.value+'&page='+encodeURIComponent(document.body.dataset.page)">
+{% for x in clients %}<option value="{{x.id}}" {% if x == c %}selected{% endif %}>{{x.name}}</option>{% endfor %}</select>
+<a href="/password/">Password</a><button id="out">Sign out</button></header>
+<script>
+window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+document.body.dataset.page="{{page|escapejs}}";
+document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.name===document.body.dataset.page)a.setAttribute('aria-current','page')});
+document.getElementById('out').onclick=async()=>{let r=await fetch('/session/',{method:'DELETE',headers:{'X-CSRFToken':document.cookie.match(/csrftoken=([^;]+)/)?.[1]||''}});if(r.ok)location.replace('/');else alert('Refresh this page and try again.')};
+</script>
