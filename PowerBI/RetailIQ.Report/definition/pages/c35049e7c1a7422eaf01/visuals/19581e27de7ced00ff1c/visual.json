@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "19581e27de7ced00ff1c",
+  "position": {
+    "x": 260,
+    "y": 424,
+    "z": 9,
+    "width": 495,
+    "height": 284,
+    "tabOrder": 9
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Olist"
+                    }
+                  },
+                  "Property": "State"
+                }
+              },
+              "queryRef": "Olist.State"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Olist"
+                    }
+                  },
+                  "Property": "Late deliveries"
+                }
+              },
+              "queryRef": "Olist.Late deliveries"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

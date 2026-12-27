@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RetailIQ • Service performance</title><link rel="stylesheet" href="/static/style.css">
+<body>{% include "rail.html" with c=customer page="Service" %}<main><h1>{{customer}} · Service KPIs</h1>
+<p>Account manager · {{contract.manager}} &nbsp; / &nbsp; {{contract.start}} – {{contract.end}}</p>
+<article><h2>Service targets · synthetic history</h2>
+<table><tr><th>Measure</th><th>Met</th><th>Total</th><th>Target</th><th>Actual</th><th>Review</th></tr>
+{% for name,hit,total,target,actual,passed in scores %}<tr><td>{{name}}</td><td>{{hit}}</td><td>{{total}}</td><td>{{target}}%</td><td>{{actual}}%</td><td>{% if passed %}Met{% else %}<span class="warn">Below target</span>{% endif %}</td></tr>{% endfor %}</table>
+<p><small>First 1,000 contract days. Missing deliveries count as late. CSAT counts ratings of 4 or 5. Live cases are excluded.</small></p></article>
+<h2>Current sales · all loaded periods</h2><div class="grid">{% for title,items in sections %}<article><table><tr><th>{{ title }}</th><th>Sales (INR)</th></tr>{% for label,value in items %}<tr><td>{{label}}</td><td>{{value}}</td></tr>{% endfor %}</table></article>{% endfor %}</div></main></html>

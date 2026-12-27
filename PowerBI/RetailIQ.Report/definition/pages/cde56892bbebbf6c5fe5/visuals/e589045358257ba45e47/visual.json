@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "e589045358257ba45e47",
+  "position": {
+    "x": 644,
+    "y": 345,
+    "z": 2,
+    "width": 620,
+    "height": 362,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Journey2"
+                    }
+                  },
+                  "Property": "Spend concentration"
+                }
+              },
+              "queryRef": "Journey2.Spend concentration"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Journey2"
+                    }
+                  },
+                  "Property": "Households by brand preference"
+                }
+              },
+              "queryRef": "Journey2.Households by brand preference"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "9d3bfc588be2e6ae79fe",
+  "position": {
+    "x": 12,
+    "y": 10,
+    "z": 0,
+    "width": 1256,
+    "height": 324,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Journey0"
+                    }
+                  },
+                  "Property": "Study week"
+                }
+              },
+              "queryRef": "Journey0.Study week"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Journey0"
+                    }
+                  },
+                  "Property": "Panel sales USD"
+                }
+              },
+              "queryRef": "Journey0.Panel sales USD"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

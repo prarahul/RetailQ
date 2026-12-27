@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "f09ba449359c25fc4e7d",
+  "position": {
+    "x": 12,
+    "y": 345,
+    "z": 1,
+    "width": 620,
+    "height": 362,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Walmart1"
+                    }
+                  },
+                  "Property": "Week type"
+                }
+              },
+              "queryRef": "Walmart1.Week type"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Walmart1"
+                    }
+                  },
+                  "Property": "Weekly sales by type USD"
+                }
+              },
+              "queryRef": "Walmart1.Weekly sales by type USD"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

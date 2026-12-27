@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "2facf32866240cf6d0e5",
+  "position": {
+    "x": 12,
+    "y": 345,
+    "z": 1,
+    "width": 620,
+    "height": 362,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Uci1"
+                    }
+                  },
+                  "Property": "Segment"
+                }
+              },
+              "queryRef": "Uci1.Segment"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Uci1"
+                    }
+                  },
+                  "Property": "Buyers per segment"
+                }
+              },
+              "queryRef": "Uci1.Buyers per segment"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "84c15f2e01a64e4f811d",
+  "position": {
+    "x": 12,
+    "y": 10,
+    "z": 0,
+    "width": 1256,
+    "height": 324,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Instacart0"
+                    }
+                  },
+                  "Property": "Product"
+                }
+              },
+              "queryRef": "Instacart0.Product"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Instacart0"
+                    }
+                  },
+                  "Property": "Prior lines in thousands"
+                }
+              },
+              "queryRef": "Instacart0.Prior lines in thousands"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

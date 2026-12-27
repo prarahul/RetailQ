@@ -1,0 +1,16 @@
+{% extends 'pro.html' %}{% block content %}
+<div class="pro"><small>SIMULATED ACCOUNT　 /　 SERVICE PORTAL</small><h1>{{c.name}} · Delivery & support</h1></div>
+<div class="grid metrics"><article>Open cases<b>{{cases|length}}</b></article><article>Due within 2 hours<b>{{soon}}</b></article><article>Overdue<b>{{late}}</b></article></div>
+<article><h2>Published reports</h2><small>First customer download records an HTTP request. It does not confirm that the file was read.</small>
+<table><tr><th>Snapshot</th><th>Published · IST</th><th>Download</th><th>First customer download</th></tr>
+{% for r in reports %}<tr><td>#{{r.pk}}</td><td>{{r.created|date:"d M Y H:i"}}</td><td>
+<a href="/api/{{c.pk}}/{{r.pk}}.pdf">PDF</a> <a href="/api/{{c.pk}}/{{r.pk}}.xlsx">Excel</a> <a href="/api/{{c.pk}}/{{r.pk}}.pptx">Slides</a> <a href="/api/{{c.pk}}/{{r.pk}}.csv">CSV</a></td><td>{{r.receipt.downloaded|date:"d M Y H:i"|default:'Pending'}} {{r.receipt.format}}</td></tr>{% empty %}<tr><td>No reports published.</td></tr>{% endfor %}</table></article>
+<article><div class="row"><h2>Resolution deadlines</h2><a class="push" href="/?client={{c.pk}}&page=Support">Open support →</a></div>
+{% for t in cases %}<p>#{{t.pk}} · {{t.title}} · {{t.priority}} · {{t.due|date:"d M Y H:i"}} IST {% if t.escalated %}<span class="warn">Escalated</span>{% endif %}</p>{% empty %}No open cases.{% endfor %}</article>
+{% if user.is_staff %}
+<article><h2>Dispatch log</h2><small>Previews stay local. SMTP acceptance does not confirm inbox delivery. Preview files use a dummy address.</small>
+{% for d in mail %}<p class="row">{{d.created|date:"d M H:i"}} · {{d.title}} <span class="status push">{{d.status}}</span> <a href="?client={{c.pk}}&mail={{d.pk}}">Preview EML</a></p>{% empty %}<p>No scheduled publications or deadline alerts recorded yet.</p>{% endfor %}</article>
+<div class="split"><article><h2>Root causes · workspace</h2>{% for x in roots %}<p>{{x.cause}} · {{x.n}}</p>{% empty %}Record a cause under Support → Analyst tools.{% endfor %}</article>
+<article><h2>Root causes · simulated history</h2>{% for x in examples %}<p class="row">{{x.cause}} <b class="push">{{x.n}}</b></p>{% empty %}No historical causes.{% endfor %}</article></div>
+<article><h2>Corrective and preventive actions</h2>{% for a in actions %}<p>#{{a.case_id}} · {{a.cause}}</p><small>Correction · {{a.correction|default:'Pending'}}　 Prevention · {{a.prevention|default:'Pending'}}</small>{% empty %}No investigations documented yet.{% endfor %}</article>
+{% endif %}{% endblock %}

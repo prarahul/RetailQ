@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "b709c503e94f0e986097",
+  "position": {
+    "x": 644,
+    "y": 345,
+    "z": 2,
+    "width": 620,
+    "height": 362,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Uci2"
+                    }
+                  },
+                  "Property": "Month"
+                }
+              },
+              "queryRef": "Uci2.Month"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Uci2"
+                    }
+                  },
+                  "Property": "Retention pct"
+                }
+              },
+              "queryRef": "Uci2.Retention pct"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

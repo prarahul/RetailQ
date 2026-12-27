@@ -1,0 +1,13 @@
+Total orders = SUM(Olist[Orders])
+
+Total payments = SUM(Olist[Payments (BRL)])
+
+On time rate = DIVIDE(SUM(Olist[On time]), SUM(Olist[Dated deliveries]))
+
+Late deliveries = SUM(Olist[Dated deliveries]) - SUM(Olist[On time])
+
+Positive review rate = DIVIDE(SUM(Olist[4–5 stars]), SUM(Olist[Reviews]))
+
+Overall on time = CALCULATE([On time rate], REMOVEFILTERS(Olist[State], Olist[Category], Olist[Buyer type]))
+
+Gap pp = IF(NOT ISBLANK([On time rate]), 100 * ([On time rate] - [Overall on time]))

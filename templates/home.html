@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>RetailIQ • Operations</title
+  ><link rel="stylesheet" href="/static/style.css" />
+  <body>{% if user.is_authenticated %}{% include "rail.html" %}{% endif %}{% if request.GET.updated and user.is_authenticated %}<aside>Password updated.</aside>{% endif %}<div id="root"></div>
+  <script src="/static/app.js"></script>
+</html>

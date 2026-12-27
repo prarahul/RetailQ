@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetailIQ · {{s.title}}</title><link rel="stylesheet" href="/static/style.css">
+<style>
+nav a{padding:8px 12px}nav small{margin:11px 12px 4px}nav strong{margin-bottom:4px}
+.historical h1{margin:4px 0}.historical .row{margin-bottom:14px}.historical .grid b{font-size:clamp(18px,1.5vw,25px)}.historical article{padding:18px}
+.historical .grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:16px}
+.controls select{width:100%;padding:9px;font-size:14px}
+.historical h3{font-size:15px}.historical td{font-size:14px}.historical button,.historical a{font-size:14px}
+.chart{display:flex;align-items:end;gap:4px;overflow:auto;padding:10px 2px}
+.chart a{display:flex;flex-direction:column;justify-content:end;align-items:center;padding:3px;min-width:26px;flex:1;font-size:10px;border:none;height:190px;color:#486578}
+.chart i{background:#10866e;width:100%;border-radius:4px 4px 0 0;min-height:2px}
+.chart a:hover i,.chart a:focus i{background:#d9842d}
+.chart span{writing-mode:vertical-rl;transform:rotate(180deg);margin-top:6px}
+.historical .rank{grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}.historical .rank small{text-align:right}
+.historical summary{font-weight:600}.historical .sheet{max-height:310px;overflow:auto}
+.historical article:target{outline:2px solid #09886e}.historical .grid article{min-width:0}
+</style><body>{% include "rail.html" %}
+<main class="historical"><small>SALES ANALYTICS &nbsp; / &nbsp; HISTORICAL DATA</small>
+<div class="row hero"><h1>{{s.title}}</h1><a class="push" href="{{s.url}}" rel="noopener" target="_blank">Source ↗</a><a href="#records">Cases · {{active}} active</a></div>
+<article><form method="get" id="selectors">
+<input type="hidden" name="source" value="{{s.key}}"><div class="controls">
+{% for label,name,value,options in controls %}<label>{{label}}<select name="{{name}}" onchange="resetFollowing(this)"><option value="">All</option>{% for x in options %}<option {% if x == value %}selected{% endif %}>{{x}}</option>{% endfor %}</select></label>{% endfor %}
+<label>From<select name="start">{% for x in periods %}<option {% if x == s.start %}selected{% endif %}>{{x}}</option>{% endfor %}</select></label>
+<label>To<select name="end">{% for x in periods %}<option {% if x == s.end %}selected{% endif %}>{{x}}</option>{% endfor %}</select></label>
+<label>Chart measure<select name="measure">{% for m in measures %}<option value="{{forloop.counter0}}" {% if forloop.counter0 == idx %}selected{% endif %}>{{m}}</option>{% endfor %}</select></label>
+<label>&nbsp;<button class="primary" style="width:100%">Apply filters</button></label></div></form>
+<div class="row"><a href="?source={{s.key}}">Clear filters</a><small>{{s.filters}} · {{s.start}} – {{s.end}}</small>{% if s.trend %}<a class="push" href="?{{s.query}}&export=csv">Filtered CSV ↓</a><a href="?{{s.query}}&export=xlsx">Excel ↓</a><a href="?{{s.query}}&export=pdf">PDF ↓</a><a href="?{{s.query}}&export=pptx">PPTX ↓</a>{% endif %}</div>
+<small>{{s.note}}</small></article>
+{% if s.trend %}
+<div class="grid metrics">{% for label,value in s.cards|slice:":4" %}<article><small>{{label}}</small><b>{{value}}</b></article>{% endfor %}</div>
+<article class="benchmark">
+<div class="row"><h2 style="margin:0">Same-period comparison</h2>
+<button id="brief" class="push">Draft analyst summary</button>
+<a href="#investigate">Investigate ↓</a></div>
+<small>All segments use the same dates. Gaps are in percentage points (pp).{% if s.filters == 'All segments' %} Choose a filter to compare a segment.{% endif %}</small>
+{% if comparison %}<table><tr><th>Indicator</th><th>Selection</th><th>All segments</th><th>Gap</th></tr>
+{% for label,rate,ref,gap,a,b in comparison %}<tr><td>{{label}}</td><td>{{rate}}</td><td>{{ref}}</td><td><span class="delta">{{gap}}</span></td></tr>{% endfor %}</table>{% else %}No eligible observations for these rates.{% endif %}
+{% if s.key == 'olist' and 'Buyer type =' in s.filters %}<small>The buyer filter determines repeat order share by definition. Exclude that comparison from performance conclusions.</small>{% endif %}
+<div id="answer" role="status" style="white-space:pre-line"></div></article>
+<script>
+document.querySelector('#brief').onclick=async function(){
+ const box=document.querySelector('#answer');this.disabled=true;box.textContent='Preparing summary…';
+ try{const data=new FormData();data.set('action','brief');data.set('csrfmiddlewaretoken',document.querySelector('[name=csrfmiddlewaretoken]').value);
+ const r=await fetch('?{{s.query|escapejs}}',{method:'POST',body:data});box.textContent=(await r.json()).text}
+ catch{box.textContent='Summary unavailable. Refresh and try again.'}finally{this.disabled=false}
+}
+</script>
+<div class="split"><article><h2>{{s.metric}} by {{s.period|lower}}</h2>
+<small id="focus">Point to a bar for its value. Click to focus that period.</small>
+<button type="button" id="switch" style="margin:8px 0">Line chart</button>{{s.trend|json_script:"data"}}<div id="line" hidden></div><div class="chart">{% for k,v,p,raw in s.trend %}<a href="?{{s.query}}&start={{k|urlencode}}&end={{k|urlencode}}" title="{{k}} · {{v}}"><i style="height:{% widthratio p 100 127 %}px;{% if raw < 0 %}background:#c05a2b{% endif %}"></i><span>{{k}}</span></a>{% endfor %}</div>
+<details><summary>View exact values</summary><div class="sheet"><table>{% for k,v,p,raw in s.trend %}<tr><td>{{k}}</td><td>{{v}}</td></tr>{% endfor %}</table></div></details></article>
+<article id="service"><h2>{% if s.key == "olist" %}Delivery &amp; reviews{% else %}Performance indicators{% endif %}</h2>
+{% for title,v,a,b in s.ratios %}<div class="row"><span>{{title}}</span><span class="status push">{{v}}</span></div><small>{{a}} of {{b}}</small><hr style="border:0;border-top:1px solid #e0eaf0">{% endfor %}</article></div>
+<aside>{% for x in s.flags %}<div>{{x}}</div>{% endfor %}</aside>
+<h2>Rankings · {{s.metric}}</h2><small>Shares use the filtered total. Negative adjustments can produce negative shares. Orange bars indicate negative values.</small>
+<div class="grid" style="margin-top:12px">{% for label,top,bottom in s.ranks %}<article><h2>{{label}}</h2>{% for k,v,p,x in top %}<div class="rank"><span>{{k}}</span><span>{{v}}<small>{{p}}</small></span></div>{% endfor %}{% if bottom %}<details><summary>Lowest three</summary>{% for k,v,p,x in bottom %}<p>{{k}} · {{v}}</p>{% endfor %}</details>{% endif %}</article>{% endfor %}</div>
+<div class="split"><article id="audit"><h2>Quality &amp; exceptions</h2><small>Filtered observations for review. A missing review, return or discount can be legitimate.</small>
+{% for label,v in s.audit %}<p class="row">{{label}}<span class="push">{{v}}</span></p>{% endfor %}
+<form method="post">{% csrf_token %}<button name="action" value="Audit">Save audit</button> <button class="primary" name="action" value="Report">Save report</button></form></article>
+<article><h2>All filtered measures</h2><div class="sheet"><table>{% for label,v in s.cards %}<tr><td>{{label}}</td><td>{{v}}</td></tr>{% endfor %}</table></div></article></div>
+<article id="investigate"><h2>Investigate this selection</h2><p>Local research cases retain the current results. No external customer is contacted.</p>
+<form method="post" class="row">{% csrf_token %}<input name="subject" maxlength="160" required placeholder="What would you like to investigate?"><button name="action" value="Case" class="primary">Create case</button></form></article>
+{% else %}<aside>No observations in this range. Check the dates or clear filters.</aside>{% endif %}
+<article id="records"><h2>Research records · {{s.title}}</h2><small>All saved selections for this source. Downloads use the frozen results. Reopen uses the current dataset.</small>
+{% for r in records %}<hr style="border:0;border-top:1px solid #dfe7ee"><h3>#{{r.pk}} · {{r.purpose}} · {{r.subject}} <span class="status">{{r.status}}</span></h3><p>{{r.snapshot.start}} – {{r.snapshot.end}} · {{r.snapshot.filters}}</p>
+<div class="row"><small>{{r.author}} · {{r.created|date:"d M Y H:i"}} IST</small><a href="?saved={{r.pk}}">Reopen</a><a href="?saved={{r.pk}}&export=xlsx">Excel</a><a href="?saved={{r.pk}}&export=pdf">PDF</a><a href="?saved={{r.pk}}&export=pptx">PPTX</a></div>
+{% if r.purpose == 'Case' %}{% for item in r.history %}<p><time>{{item.actor}} · {{item.at}} · {{item.state}}</time> {{item.note}}</p>{% endfor %}
+<form method="post" class="row">{% csrf_token %}<input type="hidden" name="run" value="{{r.pk}}"><select name="state"><option>Investigating</option><option>Resolved</option><option>Open</option></select><input name="note" required maxlength="2000" placeholder="Evidence, action or resolution"><button name="action" value="update">Update case</button></form>{% endif %}
+{% empty %}<p>Save a report, audit or investigation to start a record.</p>{% endfor %}</article>
+<article><summary>Full source coverage · {{s.credit}}</summary>{% for name,n in s.coverage.items %}<p>{{name}} · {{n}}</p>{% endfor %}<p>SHA-256 · {{s.hash}}</p></article>
+</main>
+<script>
+function resetFollowing(el){let form=el.form;for(let j=Number(el.name[1])+1;j<=3;j++)form.elements['f'+j].value='';form.requestSubmit()}
+document.querySelectorAll('.chart a').forEach(a=>{a.onfocus=a.onmouseenter=()=>document.getElementById('focus').textContent=a.title})
+const btn=document.querySelector('#switch')
+if(btn){
+ const data=JSON.parse(document.getElementById('data').textContent),box=document.querySelector('#line'),bars=document.querySelector('.chart'),values=data.map(x=>x[3]),min=Math.min(0,...values),max=Math.max(0,...values)
+ const pts=values.map((v,i)=>[16+i*600/Math.max(1,values.length-1),184-170*(v-min)/(max-min||1)])
+ box.innerHTML='<svg width="100%" viewBox="0 0 632 205"><polyline stroke="#087865" stroke-width="3" fill="none" points="'+pts.join(' ')+'"/>'+pts.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#087865" style="cursor:pointer"/>').join('')+'</svg>'
+ box.querySelectorAll('circle').forEach((a,i)=>{a.onmouseenter=()=>document.querySelector('#focus').textContent=data[i][0]+' · '+data[i][1];a.onclick=()=>bars.children[i].click()})
+ btn.onclick=()=>{box.hidden=!box.hidden;bars.style.display=box.hidden?'flex':'none';btn.textContent=box.hidden?'Line chart':'Bar chart'}
+}
+</script></body></html>

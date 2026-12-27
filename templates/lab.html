@@ -1,0 +1,48 @@
+{% extends 'pro.html' %}{% block content %}
+<style>
+.labchart{display:flex;gap:4px;align-items:end;height:166px;padding-top:12px;border-bottom:1px solid #acc4d8;background:repeating-linear-gradient(#eaf1f6 0 1px,transparent 1px 41px)}
+.labchart button{border:none;padding:0;background:linear-gradient(#1cae9b,#137066);flex:1;min-width:1px;border-radius:4px 4px 0 0}
+.labchart button:is(:hover,:focus){background:#d77d2e}
+.labchart button:nth-last-child(1){background-color:#124e69}
+.labchart.dense{gap:1px}
+.labfacts{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;color:#156656}
+.examples a{padding:4px 9px;font-size:13px}.labtable{max-height:345px;overflow:auto}.labtable th{position:sticky;top:0;background:#edf4f7}
+@media print{.labtable{max-height:none}.labchart{print-color-adjust:exact}.labchart button{display:block!important}.pro small{color:black}article:has(.labtable){break-inside:auto}tr{break-inside:avoid}}
+</style>
+<div class="pro"><small>RESEARCH LAB　 /　 HISTORICAL DATA</small><h1>{{title}}</h1><p>{{s.headline}}</p></div>
+<div class="row" style="margin-bottom:16px"><a class="primary" href="/history/?source={{dataset}}">Sales analytics →</a><a href="/history/?source={{dataset}}#records">{{records}} active cases</a>
+<a class="push" href="?source={{dataset}}&export=xlsx">Excel ↓</a><a href="?source={{dataset}}&export=csv">CSV ↓</a><button onclick="window.print()">Print / save PDF</button></div>
+<article><h2>{{s.metric}}</h2>
+<div class="labchart {% if bars|length > 40 %}dense{% endif %}">{% for k,v,p in bars %}<button style="height:{{p}}%;min-height:3px" title="{{k}} · {{v}}" aria-label="{{k}} · {{v}}"></button>{% endfor %}</div>
+<div class="labfacts"><small>{{bars.0.0}}</small><b id="selected">{{bars.0.0}} · {{bars.0.1}}</b><small>{% with last=bars|last %}{{last.0}}{% endwith %}</small></div>
+<script>for(const el of document.querySelectorAll('.labchart button'))el.onfocus=el.onmouseover=el.onclick=()=>document.querySelector('#selected').textContent=el.title</script>
+<small>{{s.note}}</small></article>
+<article><h2>Ask about {{title}}</h2><form class="row ask"><input type="hidden" name="source" value="{{dataset}}"><input name="q" value="{{q}}" maxlength="180" placeholder="Keyword search · {{examples.0}}" required><button class="primary">Ask</button></form>
+<div class="row examples" style="margin:12px 0">{% for e in examples %}<a href="?source={{dataset}}&q={{e|urlencode}}">{{e}}</a>{% endfor %}</div>
+{% if dataset == 'olist' %}<small>Use in ES, YYYY-MM, category "bed bath table" or first observed. Check the interpreted selection in the answer.</small>{% endif %}
+{% if answer %}<aside>{{answer}}</aside>{% endif %}</article>
+{% if dataset == 'olist' %}
+<article><h2>Executive summary</h2>
+{% for group,n,yes,p in s.reviews %}<p class="row">{{group}} · {{yes}} of {{n}} reviews rated 4–5 <b class="push">{{p}}%</b></p><progress style="width:100%" max="100" value="{{p}}"></progress>{% endfor %}
+<p>Compare delivery timing within the same category and state before attributing differences in ratings to delays. Each review is counted separately.</p>
+<a href="/history/?source=olist&f1=ES&f2=bed+bath+table&f3=First+observed+order">Explore first orders in ES →</a></article>
+<div class="split"><article><h2>Review sentiment · {{s.n}} comments</h2>
+{% for label,n in s.sentiment %}<p class="row">{{label}} <b class="push">{{n}}</b></p><progress style="width:100%" max="{{s.n}}" value="{{n}}"></progress>{% endfor %}
+<small>TF-IDF and logistic regression trained on 1–2 vs 4–5 stars. {{s.accuracy}}% balanced accuracy on {{s.test}} held-out rated comments grouped by identical text. These totals include training comments. Scores between 0.35 and 0.65 are uncertain. Ratings are a proxy for tone.</small></article>
+<article><h2>Historical forecast · {{s.target}}</h2><small>Delivered orders · payments in BRL</small>
+<p>Ridge regression · R$ {{s.forecast}}</p><p>Previous month · R$ {{baseline}}</p>
+<h3>Average absolute error</h3><p>Ridge · R$ {{s.err}}</p><p>Previous month · R$ {{s.naive}}</p>
+<small>Four rolling one-month tests. {% if s.better %}Ridge{% else %}Previous month{% endif %} had lower error. Short history limits confidence. The last observed month was excluded from training.</small>
+<details><summary>Training history</summary>{% for k,v in s.series %}<p>{{k}} · R$ {{v}}</p>{% endfor %}</details></article></div>
+<article><h2>Buyer segments · recency, frequency and monetary value</h2>
+<small>As of {{s.asof}} · delivered orders only. Recent means within 90 days. Repeat means at least two delivered orders. Spend threshold uses total payments.</small>
+<table><tr><th>Segment</th><th>Buyers</th><th>Orders</th><th>Mean days since purchase</th><th>Payments (BRL)</th></tr>
+{% for k,n,f,r,m in s.rfm %}<tr><td>{{k}}</td><td>{{n}}</td><td>{{f}}</td><td>{{r}}</td><td>{{m}}</td></tr>{% endfor %}</table></article>
+{% else %}
+{% for block in s.blocks %}<article><h2>{{block.title}}</h2><p>{{block.note}}</p>
+<div class="labtable"><table><thead><tr>{% for label in block.head %}<th>{{label}}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in block.rows %}<tr>{% for item in row %}<td>{{item}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></article>{% endfor %}
+{% endif %}
+<small>{{credit}} · Derived analysis · <a href="{{url}}">Source ↗</a></small>
+<style>@media print{nav,header,button,.ask,a,article:has(.ask){display:none!important}body:has(nav){padding:0}article{break-inside:avoid}main{width:100%;margin:0}.pro h1,.pro p{color:black}}</style>
+{% endblock %}

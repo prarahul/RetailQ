@@ -1,0 +1,53 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "585acecd65cf23c50e06",
+  "position": {
+    "x": 12,
+    "y": 10,
+    "z": 0,
+    "width": 1256,
+    "height": 324,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Uci0"
+                    }
+                  },
+                  "Property": "Purchase month"
+                }
+              },
+              "queryRef": "Uci0.Purchase month"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Uci0"
+                    }
+                  },
+                  "Property": "Gross purchases GBP"
+                }
+              },
+              "queryRef": "Uci0.Gross purchases GBP"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
