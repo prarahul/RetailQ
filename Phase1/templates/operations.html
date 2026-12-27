@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RetailIQ • Service performance</title><link rel="stylesheet" href="/static/style.css">
+<header><strong>Retail<em>IQ</em></strong> / Service performance <a class="push" href="/">Workspace</a><a href="/admin/retail/">Records</a></header>
+<main><form class="row"><h1>{{ customer }}</h1><select class="push" aria-label="Customer" name="client">{% for c in clients %}<option value="{{c.pk}}" {% if c == customer %}selected{% endif %}>{{c}}</option>{% endfor %}</select><button class="primary">View</button></form>
+<p>Account manager · {{contract.manager}} &nbsp; / &nbsp; {{contract.start}} – {{contract.end}}</p>
+<article><h2>Service targets · synthetic history</h2>
+<table><tr><th>Measure</th><th>Met</th><th>Total</th><th>Target</th><th>Actual</th><th>Review</th></tr>
+{% for name,hit,total,target,actual,passed in scores %}<tr><td>{{name}}</td><td>{{hit}}</td><td>{{total}}</td><td>{{target}}%</td><td>{{actual}}%</td><td>{% if passed %}Met{% else %}<span class="warn">Below target</span>{% endif %}</td></tr>{% endfor %}</table>
+<p><small>First 1,000 contract days. Missing deliveries count as late. CSAT counts ratings of 4 or 5. Live cases are excluded.</small></p></article>
+<h2>Current sales · all loaded periods</h2><div class="grid">{% for title,items in sections %}<article><table><tr><th>{{ title }}</th><th>Sales (INR)</th></tr>{% for label,value in items %}<tr><td>{{label}}</td><td>{{value}}</td></tr>{% endfor %}</table></article>{% endfor %}</div></main></html>

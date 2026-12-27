@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetailIQ · Retail datasets</title><link rel="stylesheet" href="/static/style.css">
+<style>
+.sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:9px;margin-bottom:25px}
+.sources a{font-size:14px;padding:13px}.sources .selected{background:#11374a;color:white}.selected small{color:#8ce4ca}
+.sources small{padding-top:5px;font-weight:400}.panels{display:grid;grid-template-columns:1.15fr 1fr;gap:15px}
+.panels article{max-height:490px}.bars{display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:10px;font-size:13px;margin:13px 0;font-variant-numeric:tabular-nums}.bars i{height:12px;border-radius:3px}
+.hub .grid b{font-size:24px}.hub h2{font-size:19px}.hub h1{margin-bottom:10px}.hub article{padding:18px}.hub .row{margin-bottom:12px}
+@media(max-width:1150px){.panels{grid-template-columns:100%}}.hub summary{cursor:pointer}
+</style>
+<body>{% include "rail.html" %}
+<main class="hub">
+<small>RESEARCH &nbsp; / &nbsp; HISTORICAL DATA</small>
+<h1>Retail datasets</h1>
+<p>Explore five independent sources. Each uses its own dates, units and customer definitions.</p>
+<div class="sources">{% for x in sources %}<a href="?source={{x.key}}&client={{c.pk}}" {% if x.key == d.key %}class="selected" aria-current="true"{% endif %}>{{x.title}}<small>{% if x.raw %}Local ZIP present{% else %}Included summary{% endif %}</small></a>{% endfor %}</div>
+<div class="row"><h2>{{d.title}}</h2><a class="push" href="{{d.url}}" target="_blank" rel="noopener">Source ↗</a><a class="primary" href="?source={{d.key}}&export=1">Export chart CSV ↓</a></div>
+<div class="grid">{% for label,v in d.kpis.items %}<article><small>{{label}}</small><b>{{v}}</b></article>{% endfor %}</div>
+<div class="panels">
+<article><h2>{{d.period}} · {{d.unit}}</h2>
+{% for label,v,pct in d.trend %}<div class="bars"><span>{{label}}</span><i style="width:{{pct}}%"></i><span>{{v}}</span></div>{% endfor %}</article>
+<article><h2>{{d.dimension}}</h2>
+{% for label,v,pct in d.rank %}<div class="rank"><span>{{label}}</span><span>{{v}}</span><i style="width:{{pct}}%"></i></div>{% endfor %}</article></div>
+<article><small>{{d.credit}} · Calculated by RetailIQ</small><p>{{d.note}}</p>
+<details><summary>Source file and refresh instructions</summary><p>{{d.key}}.zip · {{d.bytes}} bytes</p><p>SHA-256 · {{d.sha256}}</p><p>To store all five archives locally, use the optional download command in README.md. The included charts work offline.</p></details></article>
+</main></body></html>

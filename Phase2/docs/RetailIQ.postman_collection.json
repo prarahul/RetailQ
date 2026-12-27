@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "RetailIQ \u2022 local demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "client",
+      "value": "1"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "report",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Start session",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.cookies.get('csrftoken')) pm.collectionVariables.set('csrf',pm.cookies.get('csrftoken'));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/session/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "analyst"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.cookies.get('csrftoken')) pm.collectionVariables.set('csrf',pm.cookies.get('csrftoken'));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overview",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/{{client}}/",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.cookies.get('csrftoken')) pm.collectionVariables.set('csrf',pm.cookies.get('csrftoken'));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open case",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/{{client}}/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "action",
+              "value": "new"
+            },
+            {
+              "key": "priority",
+              "value": "P3"
+            },
+            {
+              "key": "note",
+              "value": "Review March"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.cookies.get('csrftoken')) pm.collectionVariables.set('csrf',pm.cookies.get('csrftoken'));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publish",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/{{client}}/",
+        "header": [
+          {
+            "key": "X-CSRFToken",
+            "value": "{{csrf}}"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "action",
+              "value": "publish"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.cookies.get('csrftoken')) pm.collectionVariables.set('csrf',pm.cookies.get('csrftoken'));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/{{client}}/{{report}}.csv",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.cookies.get('csrftoken')) pm.collectionVariables.set('csrf',pm.cookies.get('csrftoken'));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
