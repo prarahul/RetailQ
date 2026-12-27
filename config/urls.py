@@ -10,6 +10,7 @@ from retail.operations import operations
 from django.contrib import admin
 from django.urls import path
 from retail import views
+from retail.email_views import email_centre
 
 urlpatterns = [
     path("integrations/",integrations),
@@ -20,6 +21,7 @@ urlpatterns = [
     path("password/", PasswordChangeView.as_view(template_name="password.html", success_url="/?updated=1")),
     path("quality/", quality),
     path("operations/", operations),
+    path("email/", email_centre),
     path("admin/", admin.site.urls),
     path("", views.home),
     path("session/", views.session),

@@ -155,6 +155,22 @@ def save_run(c, user, s):
         client=c, analyst=user.username, result=s, issue=issue
     )
     log(c, user, f"Quality run #{r.pk} saved")
+    if s["missing"] or s["unexpected"] or s["mismatched"] or s["rejected"] or s["flags"]:
+        from .delivery import emit
+
+        details = (
+            f"Quality run #{r.pk} for {c.name}: {s['missing']} missing, "
+            f"{s['unexpected']} unexpected, {s['mismatched']} mismatched, "
+            f"{s['rejected']} rejected rows, and {s['flags']} anomalies."
+        )
+        transaction.on_commit(
+            lambda: emit(
+                c,
+                f"quality-run-{r.pk}",
+                f"Data quality alert · {c.name} · Run #{r.pk}",
+                details,
+            )
+        )
     return r
 
 

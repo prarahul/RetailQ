@@ -327,4 +327,34 @@ class Dispatch(m.Model):
     body = m.TextField()
     snapshot = m.ForeignKey(Snapshot,on_delete=m.CASCADE,null=True)
     status = m.CharField(max_length=40,default='Preview')
+    recipient = m.CharField(max_length=254, blank=True)
     created = m.DateTimeField(auto_now_add=True)
+
+
+class EmailControl(m.Model):
+    enabled = m.BooleanField(default=False)
+    updated = m.DateTimeField(auto_now=True)
+
+
+class EmailRecord(m.Model):
+    DRAFT = "Draft"
+    SENT = "Sent"
+    FAILED = "Failed"
+    STATUS_CHOICES = [(DRAFT, "Draft"), (SENT, "Sent"), (FAILED, "Failed")]
+
+    client = m.ForeignKey(Client, on_delete=m.CASCADE)
+    created_by = m.ForeignKey(User, null=True, on_delete=m.SET_NULL)
+    to = m.TextField()
+    cc = m.TextField(blank=True)
+    bcc = m.TextField(blank=True)
+    subject = m.CharField(max_length=180)
+    body = m.TextField()
+    snapshot = m.ForeignKey(Snapshot, null=True, blank=True, on_delete=m.PROTECT)
+    attachment_formats = m.JSONField(default=list, blank=True)
+    status = m.CharField(max_length=8, choices=STATUS_CHOICES, default=DRAFT)
+    failure_reason = m.CharField(max_length=80, blank=True)
+    created = m.DateTimeField(auto_now_add=True)
+    sent = m.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created"]

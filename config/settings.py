@@ -165,13 +165,16 @@ if os.getenv('STUDIO_HOST'):
     if not os.getenv('PGHOST'):
         DATABASES['default']['NAME'] = '/data/retail.sqlite3'
 
-EMAIL_HOST = os.getenv('SMTP_HOST','')
+EMAIL_HOST = os.getenv('SMTP_HOST','smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('SMTP_PORT','587'))
 EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 15
 EMAIL_HOST_USER = os.getenv('SMTP_USER','')
 EMAIL_HOST_PASSWORD = os.getenv('SMTP_PASSWORD','')
-DEFAULT_FROM_EMAIL = os.getenv('SMTP_FROM','demo@example.invalid')
+DEFAULT_FROM_EMAIL = os.getenv('SMTP_FROM', EMAIL_HOST_USER or 'demo@example.invalid')
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend'
+)
 
 if os.getenv('RETAILIQ_LOCAL')=='1':
     EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend'

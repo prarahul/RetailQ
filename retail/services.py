@@ -25,6 +25,17 @@ def ticket(c, user, title, p):
         due=now() + timedelta(hours={"P1": 4, "P2": 8, "P3": c.hours, "P4": 48}[p]),
     )
     log(c, user, title, t)
+    from .delivery import emit
+
+    transaction.on_commit(
+        lambda: emit(
+            c,
+            f"ticket-{t.pk}",
+            f"Ticket received · {c.name} · #{t.pk}",
+            f"Hello {c.name} team,\n\nWe have received ticket #{t.pk}: {t.title}. "
+            f"Priority: {t.priority}. We will keep you updated.\n\nRetailIQ Support",
+        )
+    )
     return t
 
 

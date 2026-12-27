@@ -3,6 +3,7 @@ from django.shortcuts import render, get_object_or_404
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
 from django.contrib.auth import authenticate, login, logout
 from django.http import JsonResponse
+from django.db import transaction
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied
@@ -179,6 +180,17 @@ def desk(request, id):
                 )
             t.save()
             log(c, u, f"{a} · {note}", t)
+            if a == "Resolved":
+                from .delivery import emit
+
+                transaction.on_commit(
+                    lambda: emit(
+                        c,
+                        f"resolved-{t.pk}-{int(t.resolved.timestamp())}",
+                        f"Ticket resolved · {c.name} · #{t.pk}",
+                        f"Hello {c.name} team,\n\nTicket #{t.pk} ({t.title}) has been resolved.\n\nResolution: {t.cause}\n\nRegards,\nRetailIQ Support",
+                    )
+                )
     reports = Snapshot.objects.filter(client=c).order_by("-id")
     latest = reports.first()
     data = metrics(c) if u.is_staff else (latest.data if latest else {})

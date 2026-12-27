@@ -1,0 +1,94 @@
+{% extends 'pro.html' %}
+{% block content %}
+<div class="pro"><small>RETAILIQ　/　COMMUNICATIONS</small><h1>Email Centre</h1><p>Compose, preview, and audit customer messages. External sending is off unless explicitly enabled.</p></div>
+
+{% if messages %}{% for message in messages %}<aside class="{{message.tags}}">{{message}}</aside>{% endfor %}{% endif %}
+{% for error in errors %}<aside class="warn">{{error}}</aside>{% endfor %}
+
+<article>
+  <div class="row"><div><h2>Sending controls</h2><small>
+    {% if offline_mode %}Offline mode is active. External email is disabled.{% elif smtp_configured %}Gmail credentials are present; credentials are never displayed here.{% else %}Gmail credentials are not configured.{% endif %}
+  </small></div><span class="status push">{% if email_enabled %}Enabled{% else %}Disabled{% endif %}</span></div>
+  <form method="post" class="row">{% csrf_token %}
+    <input type="hidden" name="action" value="toggle">
+    <label><input type="checkbox" name="enabled" value="yes" {% if email_enabled %}checked{% endif %} {% if offline_mode %}disabled{% endif %}> Allow external email sending</label>
+    <button class="push" type="submit" {% if offline_mode %}disabled{% endif %}>Save sending control</button>
+  </form>
+  <small>SMTP uses smtp.gmail.com:587 with STARTTLS. Use a Google App Password; never enter it in this form.</small>
+</article>
+
+<article>
+  <h2>{% if draft_id %}Edit draft #{{draft_id}}{% else %}Compose email{% endif %}</h2>
+  {% if preview %}
+    <h3>Preview before sending</h3>
+    <iframe title="Branded email preview" sandbox style="width:100%;height:390px;border:1px solid #d5e0e4;border-radius:8px;background:white" srcdoc="{{preview_html}}"></iframe>
+  {% endif %}
+  <form method="post">{% csrf_token %}
+    {% if draft_id %}<input type="hidden" name="draft_id" value="{{draft_id}}">{% endif %}
+    <div class="grid">
+      <label>Customer<select name="client" required>
+        <option value="">Choose customer</option>
+        {% for c in clients %}<option value="{{c.pk}}" {% if form.client == c.pk|stringformat:"s" %}selected{% endif %}>{{c.name}}</option>{% endfor %}
+      </select></label>
+      <label>To <input name="to" type="text" maxlength="1000" value="{{form.to}}" placeholder="customer@example.com" required></label>
+      <label>CC <input name="cc" type="text" maxlength="1000" value="{{form.cc}}" placeholder="Separate addresses with commas"></label>
+      <label>BCC <input name="bcc" type="text" maxlength="1000" value="{{form.bcc}}" placeholder="Separate addresses with commas"></label>
+      <label class="wide">Subject <input name="subject" maxlength="180" value="{{form.subject}}" required></label>
+      <label class="wide">Message body <textarea name="body" rows="9" maxlength="20000" required>{{form.body}}</textarea></label>
+    </div>
+    <h3>Report attachments</h3>
+    <label>Customer report
+      <select name="snapshot">
+        <option value="">No report attachment</option>
+        {% for s in snapshots %}<option value="{{s.pk}}" {% if form.snapshot == s.pk|stringformat:"s" %}selected{% endif %}>{{s.client.name}} · Report #{{s.pk}} · {{s.created|date:"d M Y H:i"}}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="row" style="gap:16px;margin:12px 0">
+      {% for fmt in report_formats %}<label><input type="checkbox" name="formats" value="{{fmt}}" {% if fmt in form.attachment_formats %}checked{% endif %}> {{fmt|upper}}</label>{% endfor %}
+    </div>
+    <div class="row" style="gap:10px">
+      <button name="action" value="preview">Preview</button>
+      <button name="action" value="save" formnovalidate>Save draft</button>
+      {% if preview %}
+        <label class="push"><input type="checkbox" name="confirm" value="yes"> I reviewed this message and confirm sending it externally.</label>
+        <button name="action" value="send" {% if not email_enabled %}disabled{% endif %}>Send email</button>
+      {% endif %}
+    </div>
+  </form>
+</article>
+
+<article>
+  <h2>Email history</h2>
+  <small>Staff-only audit history. SMTP acceptance does not guarantee inbox delivery.</small>
+  <table><tr><th>Created</th><th>Customer</th><th>Subject</th><th>Recipients</th><th>Status</th><th>Action</th></tr>
+  {% for item in history %}
+    <tr>
+      <td>{{item.created|date:"d M Y H:i"}}</td><td>{{item.client.name}}</td>
+      <td>{{item.subject}}</td><td>To: {{item.to}}{% if item.cc %}<br>CC: {{item.cc}}{% endif %}{% if item.bcc %}<br>BCC: {{item.bcc}}{% endif %}</td>
+      <td>{{item.status}}{% if item.failure_reason %}<br><small>{{item.failure_reason}}</small>{% endif %}</td>
+      <td>{% if item.status == "Draft" %}<a href="/email/?draft={{item.pk}}">Edit</a>{% else %}{{item.sent|date:"d M Y H:i"|default:"—"}}{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="6">No email history yet.</td></tr>{% endfor %}
+  </table>
+</article>
+
+<article>
+  <h2>Automated email audit</h2>
+  <small>Ticket, SLA, quality, and scheduled-report dispatches. A preview is retained when sending is disabled or no destination is configured.</small>
+  <table><tr><th>Created</th><th>Customer</th><th>Subject</th><th>Recipient</th><th>Status</th></tr>
+  {% for item in dispatch_history %}
+    <tr><td>{{item.created|date:"d M Y H:i"}}</td><td>{{item.client.name}}</td><td>{{item.title}}</td><td>{{item.recipient|default:"Not submitted"}}</td><td>{{item.status}}</td></tr>
+  {% empty %}<tr><td colspan="5">No automated dispatches recorded.</td></tr>{% endfor %}
+  </table>
+</article>
+
+<article><h2>Gmail setup</h2>
+  <ol>
+    <li>Enable 2-Step Verification on the authorized Google account and create an App Password.</li>
+    <li>Set <code>SMTP_USER</code> to the Gmail address, <code>SMTP_PASSWORD</code> to the App Password, and <code>SMTP_FROM</code> to that authorized sender address in the deployment secret store.</li>
+    <li>Use <code>SMTP_HOST=smtp.gmail.com</code> and <code>SMTP_PORT=587</code>. TLS is enforced by Django.</li>
+    <li>Configure automated recipients with <code>REPORT_TO_&lt;client_id&gt;</code>, <code>TICKET_TO_&lt;client_id&gt;</code>, <code>SLA_TO_&lt;client_id&gt;</code> (or <code>SLA_TO</code>), and <code>DATA_QUALITY_TO_&lt;client_id&gt;</code> (or <code>DATA_QUALITY_TO</code>). When unset, automation uses the customer's account contact email.</li>
+    <li>Enable external sending above only after verifying the account, recipient, and deployment settings. Local launcher mode always blocks it.</li>
+  </ol>
+</article>
+{% endblock %}
