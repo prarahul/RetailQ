@@ -52,7 +52,11 @@ def submit(d):
         save_mail(settings.BASE_DIR,message(d,'preview@example.invalid').message().as_bytes(),f"dispatch-{d.pk}")
         Dispatch.objects.filter(pk=d.pk).update(status='Local inbox')
         return
-    to=recipient(d)
+    mode=os.getenv('RETAILIQ_DISPATCH_MODE','normal')
+    if mode=='preview':
+        return
+    # For the connected portfolio demo only, send newly generated automation to the authenticated sender.
+    to=settings.EMAIL_HOST_USER if mode=='self' else recipient(d) if mode=='normal' else ''
     if not (to and settings.EMAIL_HOST and email_enabled()):
         return
     if not Dispatch.objects.filter(pk=d.pk,status='Preview').update(

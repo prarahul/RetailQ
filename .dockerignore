@@ -20,3 +20,20 @@ local-status.json
 *.part
 
 gmail-smtp.example
+
+# Archived versions and local test material are not part of the hosted application.
+Phase1/
+Phase2/
+Phase3/
+Phase4/
+Complete/
+Historical/
+Pro/
+Edge/
+Studio/
+**/.env
+**/.env.*
+**/*.sqlite3*
+**/LocalInbox/
+**/*.eml
+**/*.pbix

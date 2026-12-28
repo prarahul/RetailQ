@@ -1,8 +1,8 @@
 {% extends 'pro.html' %}{% block content %}
-<div class="pro"><small>RETAILIQ　 /　 LOCAL WORKSPACE</small><h1>Offline setup</h1><p>Checks from the last startup. Sign in to the analyst account to view this page.</p></div>
+<div class="pro"><small>RETAILIQ　 /　 LOCAL WORKSPACE</small><h1>Offline setup</h1><p>Checks from the last startup. Restart the local launcher after changing models or Docker contexts.</p></div>
 <article><h2>Integration checks</h2>
 <table><thead><tr><th>Component</th><th>Result</th></tr></thead><tbody>
-{% for name,status in checks.items %}<tr><td>{{name}}</td><td>{{status}}</td></tr>{% endfor %}</tbody></table></article>
+{% for name,status in checks.items %}<tr><td>{{name}}</td><td>{{status}}</td></tr>{% endfor %}</tbody></table><p>For a fresh diagnostic without restarting, run <code>python verify_local.py</code> in your project environment. Restart to apply model changes.</p></article>
 <div class="split"><article><h2>Local inbox</h2><p>The startup check sends a sample PDF over loopback. Scheduled report and alert copies stay in the LocalInbox folder.</p>
 {% if sample %}<a href="?sample=1">Download sample email</a>{% endif %}<p>Gmail SMTP is disconnected in offline mode.</p></article>
 <article><h2>Power BI Desktop</h2><p>Open <b>PowerBI/RetailIQ.pbip</b>. Choose Refresh and check that Olist shows 99,441 orders with all filters cleared.</p>

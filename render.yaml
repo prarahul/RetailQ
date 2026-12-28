@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: retailiq-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerCommand: python deploy/start_public.py
+    healthCheckPath: /healthz/
+    envVars:
+      - key: RETAILIQ_PUBLIC
+        value: "1"
+      - key: RETAILIQ_EMAIL_LOCK
+        value: "1"
+      - key: RETAILIQ_DISPATCH_MODE
+        value: preview
+      - key: RETAILIQ_PUBLIC_MONITOR
+        value: "1"
+      - key: RETAILIQ_SEND
+        value: "NO"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_ANALYST_PASSWORD
+        sync: false

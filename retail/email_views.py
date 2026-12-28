@@ -211,7 +211,9 @@ def email_centre(request):
         "errors": errors,
         "history": history,
         "email_enabled": email_enabled(),
+        "dispatch_mode": os.getenv("RETAILIQ_DISPATCH_MODE", "normal"),
         "offline_mode": os.getenv("RETAILIQ_LOCAL") == "1",
+        "email_locked": os.getenv("RETAILIQ_EMAIL_LOCK") == "1" or os.getenv("RETAILIQ_PUBLIC") == "1",
         "smtp_configured": bool(
             os.getenv("RETAILIQ_LOCAL") != "1"
             and os.getenv("SMTP_USER")

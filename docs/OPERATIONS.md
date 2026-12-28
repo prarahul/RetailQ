@@ -14,7 +14,13 @@ flowchart TB
     Q --> D
     M --> S[SLA and report dispatch]
     S --> D
-    S -->|Opt in| E[SMTP]
+    S --> F[Dispatch deduplication]
+    F --> I[Offline inbox]
+    F -->|Live mode| G[Email control]
+    A --> C[Staff preview and confirmation]
+    C --> G
+    C --> R[Email records and audit]
+    G -->|Enabled| E[Gmail SMTP with STARTTLS]
 ```
 
 ## Start on Windows

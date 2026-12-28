@@ -7,14 +7,15 @@
 
 <article>
   <div class="row"><div><h2>Sending controls</h2><small>
-    {% if offline_mode %}Offline mode is active. External email is disabled.{% elif smtp_configured %}Gmail credentials are present; credentials are never displayed here.{% else %}Gmail credentials are not configured.{% endif %}
+    {% if email_locked %}Public demonstration mode. External email is locked.{% elif offline_mode %}Offline mode is active. External email is disabled.{% elif smtp_configured %}Gmail credentials are present; credentials are never displayed here.{% else %}Gmail credentials are not configured.{% endif %}
   </small></div><span class="status push">{% if email_enabled %}Enabled{% else %}Disabled{% endif %}</span></div>
   <form method="post" class="row">{% csrf_token %}
     <input type="hidden" name="action" value="toggle">
-    <label><input type="checkbox" name="enabled" value="yes" {% if email_enabled %}checked{% endif %} {% if offline_mode %}disabled{% endif %}> Allow external email sending</label>
-    <button class="push" type="submit" {% if offline_mode %}disabled{% endif %}>Save sending control</button>
+    <label><input type="checkbox" name="enabled" value="yes" {% if email_enabled %}checked{% endif %} {% if offline_mode or email_locked %}disabled{% endif %}> Allow external email sending</label>
+    <button class="push" type="submit" {% if offline_mode or email_locked %}disabled{% endif %}>Save sending control</button>
   </form>
   <small>SMTP uses smtp.gmail.com:587 with STARTTLS. Use a Google App Password; never enter it in this form.</small>
+  {% if dispatch_mode == "preview" %}<p>Automated delivery stays in preview. Staff-confirmed messages can be sent when enabled.</p>{% elif dispatch_mode == "self" %}<p>New automated messages are routed only to the authenticated Gmail sender after sending is enabled.</p>{% endif %}
 </article>
 
 <article>
@@ -88,7 +89,7 @@
     <li>Set <code>SMTP_USER</code> to the Gmail address, <code>SMTP_PASSWORD</code> to the App Password, and <code>SMTP_FROM</code> to that authorized sender address in the deployment secret store.</li>
     <li>Use <code>SMTP_HOST=smtp.gmail.com</code> and <code>SMTP_PORT=587</code>. TLS is enforced by Django.</li>
     <li>Configure automated recipients with <code>REPORT_TO_&lt;client_id&gt;</code>, <code>TICKET_TO_&lt;client_id&gt;</code>, <code>SLA_TO_&lt;client_id&gt;</code> (or <code>SLA_TO</code>), and <code>DATA_QUALITY_TO_&lt;client_id&gt;</code> (or <code>DATA_QUALITY_TO</code>). When unset, automation uses the customer's account contact email.</li>
-    <li>Enable external sending above only after verifying the account, recipient, and deployment settings. Local launcher mode always blocks it.</li>
+    <li>Enable external sending above only after verifying the account, recipient, and deployment settings. The offline launcher always blocks it. The connected launcher prompts privately for an App Password.</li>
   </ol>
 </article>
 {% endblock %}

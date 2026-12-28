@@ -25,7 +25,7 @@ for line in (original / ".env").read_text().splitlines():
         os.environ[k] = v
 
 # Keep this launcher separate from external services and existing deployments.
-for name in ("PGHOST", "STUDIO_HOST", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_PORT", "RETAILIQ_MODEL"):
+for name in ("PGHOST", "DATABASE_URL", "RETAILIQ_PUBLIC", "RETAILIQ_EMAIL_LOCK", "RETAILIQ_CONNECTED", "RETAILIQ_DISPATCH_MODE", "STUDIO_HOST", "SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "SMTP_PORT", "RETAILIQ_MODEL"):
     os.environ.pop(name,None)
 os.environ.update(RETAILIQ_SEND="NO", RETAILIQ_LOCAL="1", DEBUG="1")
 os.environ["RETAILIQ_SCALE"] = "1" if opts.scale else "0"

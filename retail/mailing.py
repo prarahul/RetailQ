@@ -17,7 +17,7 @@ REPORT_FORMATS = ("pdf", "xlsx", "pptx")
 
 
 def email_enabled():
-    if os.getenv("RETAILIQ_LOCAL") == "1":
+    if os.getenv("RETAILIQ_LOCAL") == "1" or os.getenv("RETAILIQ_EMAIL_LOCK") == "1" or os.getenv("RETAILIQ_PUBLIC") == "1":
         return False
     control = EmailControl.objects.filter(pk=1).first()
     if control:
@@ -26,8 +26,8 @@ def email_enabled():
 
 
 def set_email_enabled(enabled):
-    if os.getenv("RETAILIQ_LOCAL") == "1" and enabled:
-        raise ValueError("Email cannot be enabled in offline mode")
+    if enabled and (os.getenv("RETAILIQ_LOCAL") == "1" or os.getenv("RETAILIQ_EMAIL_LOCK") == "1" or os.getenv("RETAILIQ_PUBLIC") == "1"):
+        raise ValueError("External email is locked in this deployment")
     if enabled and (
         settings.EMAIL_HOST != "smtp.gmail.com"
         or settings.EMAIL_PORT != 587

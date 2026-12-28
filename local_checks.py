@@ -4,7 +4,7 @@ from email.message import EmailMessage
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
-from http.client import HTTPConnection
+from http.client import HTTPConnection, HTTPException
 from concurrent.futures import ThreadPoolExecutor
 import re,io,zipfile
 
@@ -73,7 +73,7 @@ def bi(root):
     for table in tables:
         code=table['partitions'][0]['source']['expression'][1]
         content=gzip.decompress(base64.b64decode(''.join(re.findall('"([^"]+)"',code))))
-        if not content or (table['name']=='Olist' and content!=(folder/'Olist.csv').read_bytes()):raise ValueError('Model mismatch')
+        if not content or (table['name']=='Olist' and content.splitlines()!=(folder/'Olist.csv').read_bytes().splitlines()):raise ValueError('Model mismatch')
     pbix=folder/'RetailIQ.pbix'
     if pbix.exists():
         with zipfile.ZipFile(pbix) as z:
@@ -82,43 +82,82 @@ def bi(root):
     return '5 pages, 23 visuals and 13 embedded tables verified. Save RetailIQ.pbip as RetailIQ.pbix in Desktop.'
 
 def ollama(root):
-    def call(endpoint,payload=None):
-        c=HTTPConnection('127.0.0.1',11434,timeout=30 if payload else 3)
+    os.environ.pop('RETAILIQ_MODEL', None)
+    def call(endpoint, payload=None):
+        c = HTTPConnection('127.0.0.1', 11434, timeout=180 if endpoint=='generate' else 8)
         try:
-            c.request('POST' if payload else 'GET','/api/'+endpoint,json.dumps(payload) if payload else None,{'Content-Type':'application/json'})
-            r=c.getresponse()
-            if r.status!=200:raise ValueError('Model unavailable')
-            return json.loads(r.read(2000000))
-        finally:c.close()
-    candidates=sorted(call('tags')['models'],key=lambda m:m.get('size',0))
-    for m in candidates:
-        name=m.get('name','')
-        if not name or 'cloud' in name.lower() or not m.get('size'):continue
-        info=call('show',{'model':name})
-        if info.get('remote_host') or info.get('remote_model') or 'completion' not in info.get('capabilities',[]):continue
-        result=call('generate',dict(model=name,prompt='Reply with the word ready.',stream=False,options={'num_predict':32}))
-        if result.get('response','').strip():
-            os.environ['RETAILIQ_MODEL']=name
-            return 'Local generation verified with '+name
-    return 'No compatible installed local model. Calculated summaries active.'
+            c.request('POST' if payload else 'GET', '/api/'+endpoint,
+                      json.dumps(payload) if payload else None, {'Content-Type':'application/json'})
+            response = c.getresponse()
+            if response.status != 200:
+                raise ValueError('Model unavailable')
+            return json.loads(response.read(2000000))
+        finally:
+            c.close()
+    try:
+        models = call('tags')['models']
+    except (OSError, ValueError, KeyError, HTTPException):
+        return 'Start Ollama on 127.0.0.1:11434 and retry. Calculated summaries active.'
+    preferred = os.getenv('RETAILIQ_PREFERRED_MODEL') or 'llama3:8b'
+    failures = []
+    for m in sorted(models, key=lambda m:(m.get('name') != preferred, m.get('size',0))):
+        name = m.get('name','')
+        if not name or 'cloud' in name.lower() or not m.get('size'):
+            continue
+        try:
+            info = call('show', {'model':name})
+            if info.get('remote_host') or info.get('remote_model') or 'completion' not in info.get('capabilities',[]):
+                continue
+            result = call('generate',dict(model=name,prompt='Reply with the word ready.',stream=False,
+                                         options={'num_predict':32,'num_ctx':2048}))
+            if result.get('response','').strip():
+                os.environ['RETAILIQ_MODEL'] = name
+                return 'Local generation verified with '+name
+            failures.append('empty reply')
+        except TimeoutError:
+            return 'Ollama timed out. Warm the model locally and retry. Calculated summaries active.'
+        except (OSError, ValueError, HTTPException):
+            failures.append('model unavailable')
+        if len(failures)>=2:
+            break
+    return ('Generation failed' if failures else 'No compatible installed local model')+'. Calculated summaries active.'
 
 def invoke(cmd,root,timeout=12,env=None):
     return subprocess.run(cmd,cwd=root,env=env,timeout=timeout,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,check=True).stdout.strip()
 
+def local_docker(root):
+    env = dict(os.environ, STUDIO_HOST='localhost', PGPASSWORD='check-only', RETAILIQ_SECRET='check-only')
+    for key in list(env):
+        if key.startswith(('COMPOSE_', 'DOCKER_')) and key not in ('DOCKER_CONFIG','DOCKER_CONTEXT'):
+            env.pop(key,None)
+    endpoint = invoke(['docker','context','inspect','--format','{{.Endpoints.docker.Host}}'],root,env=env)
+    if not endpoint.startswith(('npipe:////./pipe/', 'unix:///')):
+        raise ValueError('Use a local Docker Desktop context.')
+    env.pop('DOCKER_CONTEXT',None)
+    def run(*args, timeout=30, extra=None):
+        return invoke(['docker','--host',endpoint,*args],root,env={**env,**(extra or {})},timeout=timeout)
+    return run
+
 def docker(root):
-    if not shutil.which('docker'):return 'Docker CLI unavailable.'
-    env=dict(os.environ,STUDIO_HOST='localhost',PGPASSWORD='check-only',RETAILIQ_SECRET='check-only')
-    for key in ('DOCKER_CONTEXT','DOCKER_HOST','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'):env.pop(key,None)
-    endpoint='npipe:////./pipe/docker_engine' if os.name=='nt' else 'unix:///var/run/docker.sock'
-    def run(*args):return invoke(['docker','--host',endpoint,*args],root,env=env)
-    v=run('version','--format','{{.Server.Version}}')
-    run('compose','--project-name','retailiqoffline','config','--quiet')
-    images=run('image','ls','--format','{{.Repository}}:{{.Tag}}').splitlines()
-    for img in ['retailiq:latest','edge-web:latest','pro-web:latest','launch-web:latest']:
-        if img in images:
-            run('run','--pull=never','--rm','--network','none',img,'python','manage.py','check')
-            return f'Engine {v}, Compose and cached {img} Django check passed.'
-    return f'Engine {v} and Compose checked. No cached RetailIQ image to run.'
+    if not shutil.which('docker'):
+        return 'Docker CLI unavailable.'
+    stage = 'local context'
+    try:
+        run = local_docker(root)
+        stage = 'engine connection'
+        version = run('version','--format','{{.Server.Version}}')
+        stage = 'Compose configuration'
+        run('compose','-f','compose.yaml','--project-name','retailiqoffline','config','--quiet')
+        stage = 'cached image inventory'
+        images = run('image','ls','--format','{{.Repository}}:{{.Tag}}').splitlines()
+        result = f'Engine {version} and Compose checked. '
+        if 'retailiq:latest' not in images:
+            return result+'No cached retailiq:latest. Container test skipped.'
+        stage = 'cached Django container'
+        run('run','--pull=never','--rm','--network','none','retailiq:latest','python','manage.py','check',timeout=90)
+        return result+'Cached Django container passed.'
+    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+        return f'Docker failed at {stage} ({type(exc).__name__}). Check Docker Desktop and docker context show.'
 
 def git(root):
     if not shutil.which('git'):return 'Git CLI unavailable. The source files are included.'

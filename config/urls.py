@@ -1,3 +1,4 @@
+from retail.health import health
 from retail.local_status import integrations
 from retail.pro import portal
 from retail.lab import lab
@@ -13,6 +14,7 @@ from retail import views
 from retail.email_views import email_centre
 
 urlpatterns = [
+    path("healthz/", health),
     path("integrations/",integrations),
     path("portal/",portal),path("lab/",lab),
     path("brief/ticket/<int:pk>/",ticket),

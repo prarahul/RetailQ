@@ -153,16 +153,30 @@ if os.getenv("RETAILIQ_SCALE") == "1":
 SESSION_COOKIE_NAME='retailiq_local_session'
 LOGIN_URL = "/"
 
-if os.getenv('STUDIO_HOST'):
+PUBLIC_MODE = os.getenv('RETAILIQ_PUBLIC') == '1'
+if PUBLIC_MODE:
+    from .public import database
+    DATABASES['default'] = database(os.getenv('DATABASE_URL', ''))
+    if not os.getenv('RENDER_EXTERNAL_HOSTNAME') and not os.getenv('STUDIO_HOST'):
+        raise ValueError('Configure the public hostname first.')
+    # Public mode expects a trusted HTTPS reverse proxy.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r'^healthz/$']
+    SECURE_HSTS_SECONDS = 3600
+
+if PUBLIC_MODE or os.getenv('STUDIO_HOST'):
     DEBUG = False
-    ALLOWED_HOSTS = [os.environ['STUDIO_HOST']]
+    hostname = os.getenv('RENDER_EXTERNAL_HOSTNAME') if PUBLIC_MODE else None
+    hostname = hostname or os.environ['STUDIO_HOST']
+    ALLOWED_HOSTS = [hostname]
     SECRET_KEY = os.environ['SECRET_KEY']
-    CSRF_TRUSTED_ORIGINS = ['https://' + os.environ['STUDIO_HOST']]
+    CSRF_TRUSTED_ORIGINS = ['https://' + hostname]
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
     STATIC_ROOT = BASE_DIR / 'collected'
     STATIC_URL = '/static/'
-    if not os.getenv('PGHOST'):
+    if not PUBLIC_MODE and not os.getenv('PGHOST'):
         DATABASES['default']['NAME'] = '/data/retail.sqlite3'
 
 EMAIL_HOST = os.getenv('SMTP_HOST','smtp.gmail.com')
@@ -180,3 +194,9 @@ if os.getenv('RETAILIQ_LOCAL')=='1':
     EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend'
     EMAIL_HOST=''
     SESSION_COOKIE_NAME='retailiq_offline_session'
+
+# A public demonstration never needs access to an owner's Gmail credentials.
+if os.getenv('RETAILIQ_EMAIL_LOCK') == '1' or PUBLIC_MODE:
+    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
+    EMAIL_HOST = EMAIL_HOST_USER = EMAIL_HOST_PASSWORD = ''
+    DEFAULT_FROM_EMAIL = 'demo@example.invalid'
