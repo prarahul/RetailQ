@@ -419,15 +419,6 @@ $py = (Resolve-Path ".\.venv\Scripts\python.exe").Path
 
 Optional checks include `python verify_local.py --postgres` with a locally cached PostgreSQL 16 image. Use `ollama list` to check installed models and `RETAILIQ_PREFERRED_MODEL` to prefer a specific one. Calculated summaries remain available when local generation is unavailable.
 
-### Before sharing the demo
-
-- [ ] Sign in and switch between two historical datasets. Confirm filters and units update.
-- [ ] Reproduce the Olist counts and export a filtered result.
-- [ ] Check that a customer cannot access another account’s report.
-- [ ] Reconcile Orchard in a disposable demo and verify the latest snapshot.
-- [ ] Open the downloaded report and compare its totals with the audit.
-- [ ] Preview a message and confirm the hosted sending control is locked.
-- [ ] Verify the public health endpoint, sign out and confirm protected pages require login.
 
 <a id="help"></a>
 ## 12. Troubleshooting
